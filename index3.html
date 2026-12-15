@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الدرس الثالث: إنشاء نموذج HTML</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   ⚙️ الإعدادات — المعلمة تعدّل هذا الجزء فقط (موجود في السكربت أسفل الملف)
+   ========================================================= */
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --ink:#1d2a3a; --muted:#5f6f82;
+  --pri:#0f7c8c; --pri2:#12a3b5; --priSoft:#e3f5f7;
+  --ok:#1a9b5b; --okSoft:#e4f6ec; --bad:#d64545; --badSoft:#fdeaea;
+  --warn:#c98a00; --line:#dde5ee; --code:#1e2733; --codeInk:#e6edf3;
+  --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:17px}
+.wrap{max-width:960px;margin:0 auto;padding:18px}
+header.top{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:var(--r);padding:22px 24px;margin-bottom:18px;box-shadow:0 8px 24px rgba(15,124,140,.25)}
+header.top h1{margin:0 0 4px;font-size:1.6rem}
+header.top p{margin:0;opacity:.92}
+.card{background:var(--card);border-radius:var(--r);padding:22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(20,40,70,.06);border:1px solid var(--line)}
+h2{margin:0 0 10px;font-size:1.35rem;color:var(--pri)}
+h3{margin:14px 0 8px;font-size:1.1rem}
+.btn{font-family:inherit;font-size:1rem;font-weight:700;border:0;border-radius:12px;padding:11px 22px;cursor:pointer;background:var(--pri);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{background:#b8c4d0;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.btn.small{padding:7px 14px;font-size:.92rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input.f, select.f{font-family:inherit;font-size:1rem;padding:10px 12px;border:2px solid var(--line);border-radius:10px;min-width:220px;background:#fff}
+input.f:focus, select.f:focus{outline:none;border-color:var(--pri2)}
+.hidden{display:none!important}
+
+/* شريط التقدم */
+.progress{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.chip{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;font-size:.9rem;color:var(--muted);font-weight:700}
+.chip.active{border-color:var(--pri);color:var(--pri);background:var(--priSoft)}
+.chip.done{border-color:var(--ok);color:var(--ok);background:var(--okSoft)}
+.chip .pts{display:block;font-size:.8rem;font-weight:500}
+.scorebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.total{font-weight:800;color:var(--pri);font-size:1.1rem}
+
+/* الكود */
+pre.code, .codebox{direction:ltr;text-align:left;background:var(--code);color:var(--codeInk);border-radius:12px;padding:14px 16px;font-family:Consolas,'Courier New',monospace;font-size:.95rem;overflow-x:auto;white-space:pre;line-height:1.8;margin:10px 0}
+.tag{color:#7ee0ff}.attr{color:#ffd479}.val{color:#a5e88f}.cmt{color:#8a99a8}
+code.in{direction:ltr;unicode-bidi:embed;background:var(--priSoft);color:var(--pri);padding:1px 7px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em}
+.info{background:var(--priSoft);border-right:5px solid var(--pri);padding:12px 16px;border-radius:10px;margin:10px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdff}
+.mini b{color:var(--pri)}
+.demo{background:#fff;border:2px dashed var(--pri2);border-radius:12px;padding:14px;margin-top:10px}
+.demo label{font-weight:700}
+.demo input,.demo select,.demo textarea{font-family:inherit;font-size:1rem;margin:4px 0 10px}
+
+/* أسئلة الاختيار */
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.q .qt{font-weight:700;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.opt{font-family:inherit;font-size:1rem;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px;cursor:pointer;text-align:center}
+.opt:hover{border-color:var(--pri2)}
+.opt.ok{background:var(--okSoft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.bad{background:var(--badSoft);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:8px;font-weight:700;min-height:1.2em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+
+/* المطابقة */
+table.match{width:100%;border-collapse:collapse}
+table.match td{padding:10px;border-bottom:1px solid var(--line)}
+table.match select{min-width:150px;direction:ltr}
+td.mark{width:40px;font-size:1.3rem;text-align:center}
+
+/* الفراغات */
+.blank{direction:ltr;font-family:Consolas,monospace;font-size:.95rem;width:105px;padding:2px 6px;border-radius:6px;border:2px solid #ffd479;background:#2b3644;color:#fff;text-align:center}
+.blank.ok{border-color:#3ddc84;background:#1f4031}
+.blank.bad{border-color:#ff6b6b;background:#4a2424}
+
+/* الترتيب */
+.pool,.answer{display:flex;flex-direction:column;gap:6px;min-height:60px;padding:10px;border-radius:12px}
+.pool{background:#eef3f8}
+.answer{background:var(--code);counter-reset:ln}
+.line{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:.93rem;padding:8px 12px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.pool .line{background:#fff;border-color:var(--line)}
+.pool .line:hover{border-color:var(--pri2)}
+.answer .line{background:#2b3644;color:var(--codeInk)}
+.answer .line::before{counter-increment:ln;content:counter(ln) "  ";color:#8a99a8}
+.answer .line:hover{border-color:#ff6b6b}
+
+/* المحرر */
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.editor{grid-template-columns:1fr}}
+textarea.ed{direction:ltr;width:100%;min-height:340px;font-family:Consolas,monospace;font-size:.93rem;background:var(--code);color:var(--codeInk);border-radius:12px;padding:12px;border:0;resize:vertical;line-height:1.7;tab-size:2}
+iframe.prev{width:100%;min-height:340px;border:2px solid var(--line);border-radius:12px;background:#fff}
+ul.req{list-style:none;padding:0;margin:8px 0}
+ul.req li{padding:7px 10px;border-radius:8px;margin:4px 0;background:#f2f5f9}
+ul.req li.ok{background:var(--okSoft);color:var(--ok);font-weight:700}
+ul.req li::before{content:"⬜ "}
+ul.req li.ok::before{content:"✅ "}
+
+/* النتائج */
+table.res{width:100%;border-collapse:collapse;margin:10px 0}
+table.res th,table.res td{border:1px solid var(--line);padding:9px;text-align:center}
+table.res th{background:var(--priSoft);color:var(--pri)}
+.big{font-size:2.2rem;font-weight:800;color:var(--pri);text-align:center;margin:8px 0}
+.grade{text-align:center;font-size:1.3rem;font-weight:800}
+.status{margin-top:10px;font-weight:700;text-align:center}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:var(--r);padding:22px;max-width:420px;width:100%;text-align:center}
+.footer{text-align:center;color:var(--muted);font-size:.85rem;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>💻 الدرس الثالث: إنشاء نموذج HTML</h1>
+  <p>التقنية الرقمية — الصف الأول ثانوي — درس تفاعلي متدرج من خمس مراحل</p>
+</header>
+
+<!-- ===================== شاشة البداية ===================== -->
+<section id="start" class="card">
+  <h2>👋 أهلاً بكِ</h2>
+  <p>في هذا الدرس ستتعلمين كيف تبنين <b>نموذجًا (Form)</b> لجمع البيانات من المستخدم، مثل نماذج التسجيل وتسجيل الدخول والاستبيانات.</p>
+  <div class="info">
+    <b>أهداف الدرس:</b>
+    <ul style="margin:6px 0 0">
+      <li>أن تتعرفي على وسم <code class="in">&lt;form&gt;</code> وخاصيتي <code class="in">action</code> و <code class="in">method</code>.</li>
+      <li>أن تميّزي بين أنواع حقول الإدخال <code class="in">&lt;input&gt;</code>.</li>
+      <li>أن تستخدمي أزرار الاختيار والقوائم ومربع النص وزر الإرسال.</li>
+      <li>أن تبني نموذجًا كاملاً بنفسك.</li>
+    </ul>
+  </div>
+  <h3>بياناتكِ</h3>
+  <div class="row">
+    <input id="stName" class="f" placeholder="اكتبي اسمكِ الثلاثي">
+    <select id="stSection" class="f">
+      <option value="">اختاري فصلكِ</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+    </select>
+    <button class="btn" onclick="startLesson()">ابدئي الدرس 🚀</button>
+  </div>
+  <div id="startMsg" class="fb bad"></div>
+</section>
+
+<!-- ===================== منطقة المراحل ===================== -->
+<section id="lesson" class="hidden">
+  <div class="scorebar">
+    <div>الطالبة: <b id="hdrName"></b> — الفصل <b id="hdrSec"></b></div>
+    <div class="row">
+      <span class="total">مجموعكِ: <span id="hdrTotal">0</span> / 100</span>
+      <button class="btn small ghost" onclick="askFinish()">إنهاء وإرسال النتيجة</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+
+  <!-- المرحلة 1 -->
+  <div class="card stage" id="s0">
+    <h2>المرحلة 1️⃣: ما هو النموذج؟</h2>
+    <p>النموذج هو جزء من صفحة الويب يسمح للمستخدم بإدخال بيانات وإرسالها، مثل الاسم والبريد وكلمة المرور. ننشئه بالوسم <code class="in">&lt;form&gt;</code> ونضع داخله عناصر الإدخال.</p>
+<pre class="code"><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"save.php"</span> <span class="attr">method</span>=<span class="val">"post"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"user"</span><span class="tag">&gt;</span>اسم المستخدم:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">id</span>=<span class="val">"user"</span> <span class="attr">name</span>=<span class="val">"username"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+    <div class="grid2">
+      <div class="mini"><b>action</b>: عنوان الصفحة أو الملف الذي تُرسل إليه البيانات.</div>
+      <div class="mini"><b>method</b>: طريقة الإرسال؛ <code class="in">get</code> تظهر البيانات في الرابط، و <code class="in">post</code> ترسلها مخفية (أنسب لكلمات المرور).</div>
+      <div class="mini"><b>label</b>: نص وصفي للحقل، ويرتبط به عن طريق <code class="in">for</code> المساوية لـ <code class="in">id</code> الحقل.</div>
+      <div class="mini"><b>name</b>: اسم الحقل الذي تُعرف به البيانات عند إرسالها.</div>
+    </div>
+    <h3>✍️ اختبري فهمكِ (5 درجات لكل سؤال من المحاولة الأولى)</h3>
+    <div id="q0"></div>
+    <div class="row" style="margin-top:12px"><button class="btn next" id="next0" disabled onclick="goNext(0)">المرحلة التالية ⬅</button></div>
+  </div>
+
+  <!-- المرحلة 2 -->
+  <div class="card stage hidden" id="s1">
+    <h2>المرحلة 2️⃣: أنواع حقول الإدخال</h2>
+    <p>الوسم <code class="in">&lt;input&gt;</code> وسم مفرد (بدون وسم إغلاق)، ونحدد نوعه بالخاصية <code class="in">type</code>. جربي الحقول التالية بنفسكِ:</p>
+    <div class="demo">
+      <div class="grid2">
+        <div><label>text — نص:</label><br><input type="text" placeholder="اكتبي اسمكِ"></div>
+        <div><label>password — كلمة مرور:</label><br><input type="password" placeholder="••••••"></div>
+        <div><label>email — بريد إلكتروني:</label><br><input type="email" placeholder="name@mail.com"></div>
+        <div><label>number — رقم:</label><br><input type="number" min="1" max="100"></div>
+        <div><label>date — تاريخ:</label><br><input type="date"></div>
+        <div><label>tel — رقم جوال:</label><br><input type="tel" placeholder="05xxxxxxxx"></div>
+      </div>
+    </div>
+    <div class="info">💡 خاصيات مفيدة: <code class="in">placeholder</code> نص إرشادي داخل الحقل، و <code class="in">required</code> تجعل تعبئة الحقل إلزامية.</div>
+    <h3>🎯 اختاري نوع الحقل المناسب لكل بيان (4 درجات لكل إجابة صحيحة من أول تحقق)</h3>
+    <table class="match" id="matchTbl"></table>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="checkMatch()">تحققي ✔</button>
+      <button class="btn next" id="next1" disabled onclick="goNext(1)">المرحلة التالية ⬅</button>
+    </div>
+    <div id="fb1" class="fb"></div>
+  </div>
+
+  <!-- المرحلة 3 -->
+  <div class="card stage hidden" id="s2">
+    <h2>المرحلة 3️⃣: عناصر الاختيار والإرسال</h2>
+    <div class="grid2">
+      <div class="mini"><b>radio</b>: أزرار اختيار <u>واحد فقط</u>، ويجب أن تحمل نفس قيمة <code class="in">name</code>.</div>
+      <div class="mini"><b>checkbox</b>: مربعات اختيار تسمح باختيار <u>أكثر من خيار</u>.</div>
+      <div class="mini"><b>select</b> و <b>option</b>: قائمة منسدلة، وكل خيار داخل <code class="in">&lt;option&gt;</code>.</div>
+      <div class="mini"><b>textarea</b>: مربع نص متعدد الأسطر للملاحظات.</div>
+      <div class="mini"><b>submit</b>: زر يرسل بيانات النموذج.</div>
+      <div class="mini"><b>reset</b>: زر يمسح كل البيانات المدخلة.</div>
+    </div>
+    <div class="demo">
+      <label>المسار المفضل:</label><br>
+      <input type="radio" name="dTrack" id="d1"><label for="d1"> تقنية</label>
+      <input type="radio" name="dTrack" id="d2"><label for="d2"> علوم</label>
+      <input type="radio" name="dTrack" id="d3"><label for="d3"> إدارة أعمال</label><br>
+      <label>الهوايات:</label><br>
+      <input type="checkbox" id="h1"><label for="h1"> القراءة</label>
+      <input type="checkbox" id="h2"><label for="h2"> البرمجة</label>
+      <input type="checkbox" id="h3"><label for="h3"> الرسم</label><br>
+      <label>المدينة:</label>
+      <select><option>الرياض</option><option>جدة</option><option>الدمام</option></select><br>
+      <label>ملاحظات:</label><br>
+      <textarea rows="2" cols="30" placeholder="اكتبي ملاحظاتكِ"></textarea><br>
+      <input type="button" value="إرسال (submit)"> <input type="reset" value="مسح (reset)">
+    </div>
+    <h3>🧩 أكملي الفراغات في الكود (4 درجات لكل فراغ صحيح من أول تحقق)</h3>
+    <div class="codebox" id="blanksBox"></div>
+    <div class="row">
+      <button class="btn" onclick="checkBlanks()">تحققي ✔</button>
+      <button class="btn next" id="next2" disabled onclick="goNext(2)">المرحلة التالية ⬅</button>
+    </div>
+    <div id="fb2" class="fb"></div>
+  </div>
+
+  <!-- المرحلة 4 -->
+  <div class="card stage hidden" id="s3">
+    <h2>المرحلة 4️⃣: رتّبي أسطر النموذج</h2>
+    <p>اضغطي على الأسطر بالترتيب الصحيح لبناء نموذج تسجيل. للتراجع اضغطي على السطر في الكود لإعادته.</p>
+    <div class="info">تذكري: النموذج يبدأ بـ <code class="in">&lt;form&gt;</code> وينتهي بـ <code class="in">&lt;/form&gt;</code>، وكل <code class="in">label</code> يأتي قبل الحقل الخاص به، وزر الإرسال آخر عنصر.</div>
+    <div class="grid2">
+      <div><h3>الأسطر المتاحة</h3><div class="pool" id="pool"></div></div>
+      <div><h3>كودكِ</h3><div class="answer" id="answer"></div></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="checkOrder()">تحققي ✔</button>
+      <button class="btn ghost" onclick="resetOrder()">إعادة الترتيب ↺</button>
+      <button class="btn next" id="next3" disabled onclick="goNext(3)">المرحلة التالية ⬅</button>
+    </div>
+    <div id="fb3" class="fb"></div>
+  </div>
+
+  <!-- المرحلة 5 -->
+  <div class="card stage hidden" id="s4">
+    <h2>المرحلة 5️⃣: التحدي — ابني نموذج تسجيل في نادي المدرسة</h2>
+    <p>اكتبي الكود في المحرر وستظهر النتيجة مباشرة. حققي المتطلبات الخمسة (4 درجات لكل متطلب):</p>
+    <ul class="req" id="reqList"></ul>
+    <div class="editor">
+      <textarea class="ed" id="ed" spellcheck="false"></textarea>
+      <iframe class="prev" id="prev" sandbox="" title="معاينة"></iframe>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" onclick="resetEditor()">إعادة الكود الأولي ↺</button>
+      <button class="btn" onclick="finishChallenge()">اعتماد التحدي وإنهاء الدرس 🏁</button>
+    </div>
+    <div class="info" style="margin-top:12px">📸 بعد الانتهاء: خذي لقطة شاشة لنموذجكِ وارفعيها على حائط بادلت.</div>
+  </div>
+</section>
+
+<!-- ===================== النتائج ===================== -->
+<section id="results" class="card hidden">
+  <h2>🎉 نتيجتكِ في الدرس الثالث</h2>
+  <p>الطالبة: <b id="rName"></b> — الفصل <b id="rSec"></b></p>
+  <table class="res" id="resTbl"></table>
+  <div class="big"><span id="rTotal"></span> / 100</div>
+  <div class="grade" id="rGrade"></div>
+  <p style="text-align:center">المراحل المكتملة: <b id="rDone"></b> من 5</p>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="sendBtn" onclick="sendResult()">إرسال النتيجة للمعلمة 📤</button>
+    <a id="padletBtn" class="btn ghost hidden" target="_blank" rel="noopener" style="text-decoration:none">رفع لقطة الشاشة على بادلت 📸</a>
+  </div>
+  <div class="status" id="sendStatus"></div>
+</section>
+
+<div class="footer">التقنية الرقمية — الثانوية 140 — أ. بشاير العتيبي</div>
+</div>
+
+<!-- نافذة التأكيد -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <h3 id="mTitle">هل تريدين إنهاء الدرس الآن؟</h3>
+    <p id="mText">ستُحسب درجات المراحل التي أكملتِها فقط.</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="mYes">نعم، إنهاء</button>
+      <button class="btn ghost" onclick="closeModal()">متابعة الدرس</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ⚙️ إعدادات المعلمة — عدّلي هنا فقط
+   1) FORM_URL: رابط نموذج قوقل بعد استبدال viewform بـ formResponse
+   2) ENTRY: أرقام الحقول (entry.xxxx) من "الحصول على رابط مملوء مسبقًا"
+      اتركي أي حقل فارغًا "" إذا لم يكن موجودًا في نموذجكِ
+   3) PADLET_URL: رابط حائط بادلت (اختياري)
+   ========================================================= */
+const CONFIG = {
+  FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSeA0t7TgGhaggbNjogDL81xmYzcQsRa7CFFXVcARHGHSPmS-w/formResponse",
+  ENTRY: {
+    name:    "entry.546714147",   // اسم الطالبة
+    section: "entry.1038950895",  // الفصل
+    lesson:  "entry.1435151131",  // الدرس
+    total:   "entry.923115909",   // المجموع من 100
+    grade:   "entry.893253434",   // التقدير
+    stages:  "entry.563844132",   // عدد المراحل المكتملة
+    details: ""                   // تفاصيل درجات المراحل (غير موجود في النموذج)
+  },
+  PADLET_URL: "https://padlet.com/tecbsh/html-3-s026f3jmq150usovjgxu",
+  LESSON_NAME: "الدرس الثالث: إنشاء نموذج HTML"
+};
+
+/* ================= الحالة العامة ================= */
+const STAGES = ["ما هو النموذج؟","أنواع الحقول","عناصر الاختيار","ترتيب الأسطر","التحدي"];
+const state = { name:"", section:"", scores:[0,0,0,0,0], done:[false,false,false,false,false], current:0, sent:false };
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function startLesson(){
+  const n = document.getElementById("stName").value.trim();
+  const s = document.getElementById("stSection").value;
+  const m = document.getElementById("startMsg");
+  if(n.split(/\s+/).length < 2){ m.textContent = "اكتبي اسمكِ (الاسم الأول واسم العائلة على الأقل)."; return; }
+  if(!s){ m.textContent = "اختاري فصلكِ من القائمة."; return; }
+  state.name = n; state.section = s;
+  document.getElementById("hdrName").textContent = n;
+  document.getElementById("hdrSec").textContent = s;
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("lesson").classList.remove("hidden");
+  renderProgress(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderProgress(){
+  const p = document.getElementById("progress");
+  p.innerHTML = STAGES.map((t,i)=>{
+    const cls = state.done[i] ? "done" : (i===state.current ? "active" : "");
+    return `<div class="chip ${cls}">${state.done[i]?"✔ ":""}${i+1}. ${t}<span class="pts">${state.scores[i]} / 20</span></div>`;
+  }).join("");
+  document.getElementById("hdrTotal").textContent = total();
+}
+const total = () => state.scores.reduce((a,b)=>a+b,0);
+
+function goNext(i){
+  state.done[i] = true;
+  document.getElementById("s"+i).classList.add("hidden");
+  state.current = i+1;
+  document.getElementById("s"+(i+1)).classList.remove("hidden");
+  renderProgress(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= المرحلة 1: أسئلة اختيار ================= */
+const Q1 = [
+  {t:"ما الوسم المستخدم لإنشاء نموذج في صفحة الويب؟", o:["<form>","<input>","<table>","<body>"], a:0},
+  {t:"أي خاصية تحدد المكان الذي تُرسل إليه بيانات النموذج؟", o:["method","action","name","type"], a:1},
+  {t:"أي قيمة لـ method أنسب لإرسال كلمة مرور لأنها لا تظهر البيانات في الرابط؟", o:["get","post","send","hide"], a:1},
+  {t:"ما الوسم الذي يُستخدم لكتابة نص وصفي مرتبط بحقل الإدخال؟", o:["<title>","<p>","<label>","<span>"], a:2}
+];
+const q1State = Q1.map(()=>({wrong:0,solved:false}));
+function renderQ1(){
+  document.getElementById("q0").innerHTML = Q1.map((q,qi)=>`
+    <div class="q"><div class="qt">${qi+1}. ${esc(q.t)}</div>
+      <div class="opts">${q.o.map((o,oi)=>`<button class="opt" dir="ltr" id="o${qi}_${oi}" onclick="answerQ1(${qi},${oi})">${esc(o)}</button>`).join("")}</div>
+      <div class="fb" id="qf${qi}"></div></div>`).join("");
+}
+function answerQ1(qi,oi){
+  const st = q1State[qi]; if(st.solved) return;
+  const b = document.getElementById(`o${qi}_${oi}`), f = document.getElementById("qf"+qi);
+  if(oi===Q1[qi].a){
+    st.solved = true; b.classList.add("ok");
+    const pts = Math.max(0, 5 - 2*st.wrong);
+    state.scores[0] += pts;
+    f.className="fb ok"; f.textContent = `أحسنتِ! ✔ (+${pts})`;
+    Q1[qi].o.forEach((_,k)=>document.getElementById(`o${qi}_${k}`).disabled=true);
+  } else {
+    st.wrong++; b.classList.add("bad"); b.disabled = true;
+    f.className="fb bad"; f.textContent = "حاولي مرة أخرى ✖";
+  }
+  renderProgress();
+  if(q1State.every(s=>s.solved)) document.getElementById("next0").disabled = false;
+}
+
+/* ================= المرحلة 2: مطابقة نوع الحقل ================= */
+const M2 = [
+  {t:"الاسم الكامل للطالبة", a:"text"},
+  {t:"كلمة المرور", a:"password"},
+  {t:"البريد الإلكتروني", a:"email"},
+  {t:"العمر", a:"number"},
+  {t:"تاريخ الميلاد", a:"date"}
+];
+const TYPES = ["text","password","email","number","date","tel"];
+let m2Checked = false;
+function renderM2(){
+  document.getElementById("matchTbl").innerHTML = M2.map((m,i)=>`
+    <tr><td>${m.t}</td>
+    <td><code class="in">type=</code> <select class="f" id="m${i}" style="min-width:140px"><option value="">— اختاري —</option>${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></td>
+    <td class="mark" id="mk${i}"></td></tr>`).join("");
+}
+function checkMatch(){
+  let correct = 0, empty = false;
+  M2.forEach((m,i)=>{
+    const v = document.getElementById("m"+i).value, mk = document.getElementById("mk"+i);
+    if(!v) empty = true;
+    if(v===m.a){ correct++; mk.textContent="✅"; } else mk.textContent = v ? "❌" : "";
+  });
+  const f = document.getElementById("fb1");
+  if(empty && !m2Checked){ f.className="fb bad"; f.textContent="اختاري نوعًا لكل البيانات قبل التحقق."; return; }
+  if(!m2Checked){ m2Checked = true; state.scores[1] = correct*4; renderProgress(); }
+  if(correct===M2.length){ f.className="fb ok"; f.textContent=`ممتاز! كل الإجابات صحيحة 🎉 — درجتكِ في المرحلة: ${state.scores[1]} / 20`; document.getElementById("next1").disabled=false; }
+  else { f.className="fb bad"; f.textContent=`${correct} من ${M2.length} صحيحة. صححي الإجابات الخاطئة لتنتقلي (الدرجة تُحسب من أول تحقق).`; }
+}
+
+/* ================= المرحلة 3: أكمل الفراغات ================= */
+const B3 = [
+  '<form action="club.php" method="post">\n',
+  '  <label>المسار:</label>\n',
+  '  <input type="', {a:["radio"]}, '" name="track" value="tech"> تقنية\n',
+  '  <input type="radio" name="track" value="sci"> علوم\n\n',
+  '  <label>الهوايات:</label>\n',
+  '  <input type="', {a:["checkbox"]}, '" name="hobby" value="read"> القراءة\n\n',
+  '  <', {a:["select"]}, ' name="city">\n',
+  '    <option>الرياض</option>\n',
+  '    <option>جدة</option>\n',
+  '  </select>\n\n',
+  '  <', {a:["textarea"]}, ' name="notes"></textarea>\n',
+  '  <input type="', {a:["submit"]}, '" value="إرسال">\n',
+  '</form>'
+];
+let b3Checked = false;
+function renderB3(){
+  let k = 0;
+  document.getElementById("blanksBox").innerHTML = B3.map(p =>
+    typeof p === "string" ? esc(p) : `<input class="blank" id="b${k++}" autocomplete="off" spellcheck="false">`
+  ).join("");
+}
+function checkBlanks(){
+  const blanks = B3.filter(p=>typeof p!=="string");
+  let correct = 0, empty = false;
+  blanks.forEach((b,i)=>{
+    const el = document.getElementById("b"+i), v = el.value.trim().toLowerCase();
+    if(!v) empty = true;
+    const ok = b.a.includes(v);
+    el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok && !!v);
+    if(ok) correct++;
+  });
+  const f = document.getElementById("fb2");
+  if(empty && !b3Checked){ f.className="fb bad"; f.textContent="املئي جميع الفراغات قبل التحقق."; return; }
+  if(!b3Checked){ b3Checked = true; state.scores[2] = correct*4; renderProgress(); }
+  if(correct===blanks.length){ f.className="fb ok"; f.textContent=`رائع! 🎉 — درجتكِ في المرحلة: ${state.scores[2]} / 20`; document.getElementById("next2").disabled=false; }
+  else { f.className="fb bad"; f.textContent=`${correct} من ${blanks.length} صحيحة. راجعي البطاقات أعلاه وصححي الفراغات الحمراء.`; }
+}
+
+/* ================= المرحلة 4: ترتيب الأسطر ================= */
+const L4 = [
+  {id:"open",  c:'<form action="register.php" method="post">'},
+  {id:"ln",    c:'  <label for="n">الاسم:</label>'},
+  {id:"in",    c:'  <input type="text" id="n" name="name" required>'},
+  {id:"le",    c:'  <label for="e">البريد:</label>'},
+  {id:"ie",    c:'  <input type="email" id="e" name="email">'},
+  {id:"sub",   c:'  <input type="submit" value="تسجيل">'},
+  {id:"close", c:'</form>'}
+];
+let pool = [], ans = [], l4Tries = 0, l4Solved = false;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function resetOrder(){ if(l4Solved) return; pool = shuffle(L4.map(l=>l.id)); ans = []; drawOrder(); document.getElementById("fb3").textContent=""; }
+function drawOrder(){
+  const get = id => L4.find(l=>l.id===id).c;
+  document.getElementById("pool").innerHTML = pool.map(id=>`<div class="line" onclick="toAns('${id}')">${esc(get(id).trim())}</div>`).join("") || '<span style="color:#5f6f82">✔ استخدمتِ جميع الأسطر</span>';
+  document.getElementById("answer").innerHTML = ans.map(id=>`<div class="line" onclick="toPool('${id}')">${esc(get(id))}</div>`).join("");
+}
+function toAns(id){ if(l4Solved) return; pool = pool.filter(x=>x!==id); ans.push(id); drawOrder(); }
+function toPool(id){ if(l4Solved) return; ans = ans.filter(x=>x!==id); pool.push(id); drawOrder(); }
+function orderValid(a){
+  if(a.length!==7 || a[0]!=="open" || a[6]!=="close" || a[5]!=="sub") return false;
+  const mid = a.slice(1,5).join(",");
+  return mid==="ln,in,le,ie" || mid==="le,ie,ln,in";
+}
+function checkOrder(){
+  const f = document.getElementById("fb3");
+  if(l4Solved) return;
+  if(ans.length<7){ f.className="fb bad"; f.textContent="ضعي جميع الأسطر في الكود أولاً."; return; }
+  l4Tries++;
+  if(orderValid(ans)){
+    l4Solved = true;
+    state.scores[3] = l4Tries===1 ? 20 : l4Tries===2 ? 14 : l4Tries===3 ? 8 : 4;
+    f.className="fb ok"; f.textContent=`ترتيب صحيح 👏 — درجتكِ في المرحلة: ${state.scores[3]} / 20`;
+    document.getElementById("next3").disabled=false; renderProgress();
+  } else {
+    f.className="fb bad"; f.textContent="الترتيب غير صحيح، أعيدي الأسطر الخاطئة وحاولي مرة أخرى (كل محاولة إضافية تقلل الدرجة).";
+  }
+}
+
+/* ================= المرحلة 5: المحرر الحي ================= */
+const STARTER = `<h2>التسجيل في نادي التقنية</h2>
+<form>
+  <!-- اكتبي عناصر النموذج هنا -->
+
+</form>`;
+const REQS = [
+  {t:"وسم form يحتوي الخاصيتين action و method", f:d=>[...d.querySelectorAll("form")].some(x=>x.hasAttribute("action")&&x.hasAttribute("method"))},
+  {t:"حقل نصي type=\"text\" ومعه وسم label", f:d=>d.querySelector('input[type="text" i]') && d.querySelector("label")},
+  {t:"زرّا اختيار radio على الأقل بنفس الـ name", f:d=>{const r=[...d.querySelectorAll('input[type="radio" i]')];const c={};r.forEach(x=>{const n=x.getAttribute("name");if(n)c[n]=(c[n]||0)+1;});return Object.values(c).some(v=>v>=2);}},
+  {t:"قائمة select فيها خياران option على الأقل", f:d=>[...d.querySelectorAll("select")].some(s=>s.querySelectorAll("option").length>=2)},
+  {t:"زر إرسال submit", f:d=>d.querySelector('input[type="submit" i], button[type="submit" i]') || [...d.querySelectorAll("form button")].some(b=>!b.hasAttribute("type"))}
+];
+const ed = document.getElementById("ed");
+function resetEditor(){ ed.value = STARTER; liveUpdate(); }
+function evalReqs(){
+  const d = new DOMParser().parseFromString(ed.value,"text/html");
+  return REQS.map(r=>{ try{ return !!r.f(d); }catch(e){ return false; } });
+}
+function liveUpdate(){
+  const res = evalReqs();
+  document.getElementById("reqList").innerHTML = REQS.map((r,i)=>`<li class="${res[i]?"ok":""}">${esc(r.t)}</li>`).join("");
+  state.scores[4] = res.filter(Boolean).length*4;
+  document.getElementById("prev").srcdoc = `<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,sans-serif;padding:10px}input,select,textarea{margin:4px}</style></head><body>${ed.value}</body></html>`;
+  renderProgress();
+}
+ed.addEventListener("input", liveUpdate);
+ed.addEventListener("keydown", e=>{
+  if(e.key==="Tab"){ e.preventDefault(); const s=ed.selectionStart; ed.value=ed.value.slice(0,s)+"  "+ed.value.slice(ed.selectionEnd); ed.selectionStart=ed.selectionEnd=s+2; liveUpdate(); }
+});
+function finishChallenge(){
+  const met = evalReqs().filter(Boolean).length;
+  if(met<5){
+    openModal("لم تكتمل كل المتطلبات بعد", `حققتِ ${met} من 5 متطلبات. هل تريدين اعتماد التحدي وإنهاء الدرس؟`, ()=>{ state.done[4]=true; showResults(); });
+  } else { state.done[4]=true; showResults(); }
+}
+
+/* ================= الإنهاء والنتائج ================= */
+function openModal(t,x,yes){
+  document.getElementById("mTitle").textContent=t; document.getElementById("mText").textContent=x;
+  document.getElementById("mYes").onclick=()=>{ closeModal(); yes(); };
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(){ document.getElementById("modal").classList.add("hidden"); }
+function askFinish(){
+  openModal("هل تريدين إنهاء الدرس الآن؟","ستُحسب درجات المراحل التي أكملتِها فقط، ولن تتمكني من العودة للدرس.", ()=>{
+    // المرحلة الحالية غير المكتملة: تُحسب درجتها فقط إن كانت المرحلة 5
+    state.scores = state.scores.map((s,i)=> (state.done[i] || i===4 && state.current===4) ? s : 0);
+    if(state.current===4) state.done[4]=true;
+    showResults();
+  });
+}
+function gradeOf(t){ return t>=90?"ممتاز 🌟":t>=80?"جيد جدًا 👍":t>=70?"جيد":t>=60?"مقبول":"يحتاج إلى مراجعة الدرس"; }
+function showResults(){
+  document.getElementById("lesson").classList.add("hidden");
+  document.getElementById("results").classList.remove("hidden");
+  document.getElementById("rName").textContent = state.name;
+  document.getElementById("rSec").textContent = state.section;
+  document.getElementById("resTbl").innerHTML = `<tr><th>المرحلة</th><th>الحالة</th><th>الدرجة</th></tr>` +
+    STAGES.map((t,i)=>`<tr><td>${i+1}. ${t}</td><td>${state.done[i]?"✔ مكتملة":"✖ لم تكتمل"}</td><td>${state.scores[i]} / 20</td></tr>`).join("");
+  const t = total();
+  document.getElementById("rTotal").textContent = t;
+  document.getElementById("rGrade").textContent = gradeOf(t);
+  document.getElementById("rDone").textContent = state.done.filter(Boolean).length;
+  if(CONFIG.PADLET_URL){ const p=document.getElementById("padletBtn"); p.href=CONFIG.PADLET_URL; p.classList.remove("hidden"); }
+  window.scrollTo({top:0,behavior:"smooth"});
+  sendResult(); // إرسال تلقائي
+}
+async function sendResult(){
+  const st = document.getElementById("sendStatus"), btn = document.getElementById("sendBtn");
+  if(state.sent){ st.style.color="var(--ok)"; st.textContent="✅ تم إرسال نتيجتكِ للمعلمة مسبقًا."; return; }
+  if(CONFIG.FORM_URL.includes("ضعي_معرف_النموذج")){ st.style.color="var(--warn)"; st.textContent="⚠️ لم تُضبط إعدادات الإرسال بعد (رسالة للمعلمة)."; return; }
+  const t = total();
+  const values = {
+    name: state.name, section: state.section, lesson: CONFIG.LESSON_NAME,
+    total: String(t), stages: String(state.done.filter(Boolean).length),
+    grade: gradeOf(t).replace(/[^؀-ۿ\s]/g,"").trim(),
+    details: STAGES.map((s,i)=>`م${i+1}: ${state.scores[i]}`).join(" | ")
+  };
+  const fd = new FormData();
+  for(const k in CONFIG.ENTRY){ if(CONFIG.ENTRY[k]) fd.append(CONFIG.ENTRY[k], values[k]); }
+  btn.disabled = true; st.style.color="var(--muted)"; st.textContent="⏳ جارٍ الإرسال...";
+  try{
+    await fetch(CONFIG.FORM_URL, {method:"POST", mode:"no-cors", body:fd});
+    state.sent = true; st.style.color="var(--ok)"; st.textContent="✅ تم إرسال نتيجتكِ للمعلمة بنجاح.";
+  }catch(e){
+    btn.disabled = false; st.style.color="var(--bad)"; st.textContent="❌ تعذر الإرسال، تأكدي من الاتصال بالإنترنت ثم اضغطي زر الإرسال مرة أخرى.";
+  }
+}
+
+/* ================= التشغيل ================= */
+renderQ1(); renderM2(); renderB3(); resetOrder(); resetEditor(); renderProgress();
+</script>
+</body>
+</html>
